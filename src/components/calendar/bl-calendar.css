@@ -121,6 +121,7 @@
   text-align: center;
   padding: var(--bl-size-2xs) 0;
   width: 40px;
+  white-space: nowrap;
 }
 
 .grid-content {
@@ -141,4 +142,8 @@
 
 .calendar-text {
   font: var(--bl-font-title-3-regular);
+}
+
+.calendar:lang(ar) .weekday-text {
+  font: var(--bl-font-title-4-regular);
 }

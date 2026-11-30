@@ -9,6 +9,7 @@ import { formatToDateArray } from "../../utilities/format-to-date-array";
 import "../button/bl-button";
 import "../icon/bl-icon";
 import {
+  ARABIC_WEEKDAY_LABELS,
   CALENDAR_TYPES,
   CALENDAR_VIEWS,
   FIRST_MONTH_INDEX,
@@ -64,16 +65,31 @@ export default class BlCalendar extends DatepickerCalendarMixin {
     }
   }
 
+  private createDateTimeFormatter(options?: Intl.DateTimeFormatOptions) {
+    const locale = (this.locale || "").trim().replace(/_/g, "-");
+
+    try {
+      return new Intl.DateTimeFormat(locale || undefined, options);
+    } catch {
+      return new Intl.DateTimeFormat("en", options);
+    }
+  }
+
   get months() {
+    const formatter = this.createDateTimeFormatter({ month: "long" });
+
     return [...Array(12).keys()].map(month => ({
-      name: new Date(0, month + 1, 0).toLocaleString(this.locale, { month: "long" }),
+      name: formatter.format(new Date(0, month + 1, 0)),
       value: month,
     }));
   }
 
   get days() {
+    const formatter = this.createDateTimeFormatter({ weekday: "short" });
+    const isArabic = formatter.resolvedOptions().locale.split("-")[0] === "ar";
+
     return [...Array(7).keys()].map(day => ({
-      name: new Date(0, 0, day).toLocaleString(this.locale, { weekday: "short" }),
+      name: isArabic ? ARABIC_WEEKDAY_LABELS[day] : formatter.format(new Date(0, 0, day)),
       value: day,
     }));
   }
@@ -307,10 +323,9 @@ export default class BlCalendar extends DatepickerCalendarMixin {
 
   createCalendarDays() {
     const calendar: Calendar = new Map();
+    const days = this.days;
 
-    this._calendarDays = this.days
-      .slice(this.startOfWeek)
-      .concat(this.days.slice(0, this.startOfWeek));
+    this._calendarDays = days.slice(this.startOfWeek).concat(days.slice(0, this.startOfWeek));
 
     const currentMonthStartWeekDay = this.getWeekDayOfDate(this._calendarYear, this._calendarMonth); // 1
 
@@ -340,7 +355,7 @@ export default class BlCalendar extends DatepickerCalendarMixin {
         previousMonthDayCount - lastMonthDaysIterator + 1
       );
 
-      calendar.set(this.days[mod].name, [date]);
+      calendar.set(days[mod].name, [date]);
 
       dayOfTheWeek += 1;
     }
@@ -352,10 +367,10 @@ export default class BlCalendar extends DatepickerCalendarMixin {
       const mod = dayOfTheWeek % 7;
       const day = new Date(this._calendarYear, this._calendarMonth, currentMonthDaysIterator);
 
-      if (calendar.get(this.days[mod].name)) {
-        calendar.get(this.days[mod].name)?.push(day);
+      if (calendar.get(days[mod].name)) {
+        calendar.get(days[mod].name)?.push(day);
       } else {
-        calendar.set(this.days[mod].name, [day]);
+        calendar.set(days[mod].name, [day]);
       }
       dayOfTheWeek += 1;
     }
@@ -371,7 +386,7 @@ export default class BlCalendar extends DatepickerCalendarMixin {
         const mod = dayOfTheWeek % 7;
         const date = new Date(this._calendarYear, this._calendarMonth + 1, nextMonthDaysIterator);
 
-        calendar.get(this.days[mod].name)?.push(date);
+        calendar.get(days[mod].name)?.push(date);
 
         dayOfTheWeek += 1;
       }
@@ -518,10 +533,12 @@ export default class BlCalendar extends DatepickerCalendarMixin {
   }
 
   render() {
+    const resolvedLocale = this.createDateTimeFormatter().resolvedOptions().locale;
+
     return html`
       <div>
         <div class="calendar-content">
-          <div class="calendar">
+          <div class="calendar" lang=${resolvedLocale}>
             ${this.renderCalendarHeader()}
             ${this._calendarView === CALENDAR_VIEWS.DAYS ? this.renderCalendarDays() : ""}
             ${this._calendarView === CALENDAR_VIEWS.MONTHS ? this.renderCalendarMonths() : ""}
