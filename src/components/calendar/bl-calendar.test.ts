@@ -51,9 +51,47 @@ describe("bl-calendar", () => {
   });
 
   it("should render days of the week", () => {
-    const weekDays = element.shadowRoot?.querySelectorAll(".calendar-text.weekday-text");
+    const weekDays = element.shadowRoot?.querySelectorAll(".weekday-text");
 
-    expect(weekDays?.length).to.equal(7);
+    expect(Array.from(weekDays ?? [], day => day.textContent?.trim())).to.deep.equal([
+      "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat",
+    ]);
+  });
+
+  it("should show the compact Arabic weekday labels in calendar order", async () => {
+    const englishFontSize = getComputedStyle(element.shadowRoot!.querySelector(".weekday-text")!).fontSize;
+
+    element.locale = "ar_EG";
+    await element.updateComplete;
+
+    const calendar = element.shadowRoot!.querySelector(".calendar")!;
+    const labels = () =>
+      Array.from(element.shadowRoot!.querySelectorAll(".weekday-text"), day => day.textContent?.trim());
+    const arabicWeekday = element.shadowRoot!.querySelector(".weekday-text")!;
+
+    expect(calendar.getAttribute("lang")).to.equal("ar-EG");
+    expect(parseFloat(getComputedStyle(arabicWeekday).fontSize)).to.be.lessThan(parseFloat(englishFontSize));
+    expect(element.days.map(day => day.name)).to.deep.equal([
+      "أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت",
+    ]);
+    expect(labels()).to.deep.equal(["أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"]);
+
+    element.startOfWeek = 1;
+    await element.updateComplete;
+
+    expect(labels()).to.deep.equal(["إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت", "أحد"]);
+  });
+
+  it("should gracefully fallback when locale is empty or invalid", async () => {
+    element.locale = "";
+    await element.updateComplete;
+    expect(element.shadowRoot!.querySelectorAll(".weekday-text").length).to.equal(7);
+
+    element.locale = "invalid_locale_tag!";
+    await element.updateComplete;
+    expect(
+      Array.from(element.shadowRoot!.querySelectorAll(".weekday-text"), day => day.textContent?.trim())
+    ).to.deep.equal(["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]);
   });
 
   it("should correctly handle single date selection", async () => {
