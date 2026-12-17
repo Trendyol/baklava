@@ -69,6 +69,8 @@ Our release process is automated:
 - Follow our specific commit message format
 - Each commit should be meaningful and descriptive
 
+We use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for commit messages and pull request titles. The allowed types and scopes are defined in [`commitlint.config.cjs`](./commitlint.config.cjs). Pull request titles are validated in CI and must follow the same format.
+
 ### 4. Design Review Process 🎨
 
 We protect our visual consistency:
