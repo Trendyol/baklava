@@ -1,0 +1,33 @@
+name: Check pull request title
+
+on:
+  pull_request:
+    branches:
+      - next
+      - main
+    types:
+      - opened
+      - edited
+      - reopened
+      - synchronize
+
+permissions:
+  contents: read
+
+jobs:
+  check-title:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v3
+      - name: Set Node env
+        uses: actions/setup-node@v3
+        with:
+          node-version: 24.10.0
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      - name: Validate pull request title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: echo "$PR_TITLE" | ./node_modules/.bin/commitlint
