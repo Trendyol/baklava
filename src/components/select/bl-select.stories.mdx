@@ -225,7 +225,7 @@ Each option should be wrapped with `bl-select-option` component.
 ## Multiple Select
 
 There will be checkboxes in select menu when `multiple` attribute is set to true.
-Selected options will be visible on input seperated by commas.
+Selected options will be visible on input separated by commas.
 <Canvas>
   <Story name="Multiple Select" args={{ placeholder: "Choose countries", multiple: true }} play={selectOpener}>
     {SelectTemplate.bind({})}
@@ -429,7 +429,7 @@ attributes, values will be sent as `?country=tr&country=nl` (as same as native s
 ## Using with complex values
 
 HTML form fields only handles string values (if we exclude file uploads). But Select component can work with complex
-values with the help of Javascript. Altough `value` attribute only accepts `string` format, `value` **property**
+values with the help of Javascript. Although `value` attribute only accepts `string` format, `value` **property**
 accepts arbitrary types (Same applies to `bl-select-option`'s `value`). Check example below:
 
 ```html
