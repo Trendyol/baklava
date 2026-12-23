@@ -59,6 +59,6 @@ Textarea component is the component to take multi-line text input from user.
 | --------------- | --------------- |
 | `bl-change` | Fires when an alteration to the element's value is committed by the user. Unlike the bl-input event, the change event is not necessarily fired for each alteration to an element's value. |
 | `bl-input` | Fires when the value of an textarea element has been changed. |
-| `bl-focus` | Fires when user focuse to textarea.  |
+| `bl-focus` | Fires when user focuses on textarea.  |
 | `bl-valid` | Fires when the value of an input element has been changed. |
 | `bl-invalid` | Fires when the value of an input element has been changed. |
