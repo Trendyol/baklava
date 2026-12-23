@@ -33,5 +33,5 @@ Pagination component is for listing the pages to the users and redirecting them 
 
 | Event | Description | Data
 | --------------- | --------------- | --------------- |
-| `bl-change` | Fires everytime user selects a page | ( {selectedPage,prevPage})
+| `bl-change` | Fires every time user selects a page | ( {selectedPage,prevPage})
 
